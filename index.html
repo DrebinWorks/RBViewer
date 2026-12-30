@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Real Books">
+  <meta name="apple-mobile-web-app-title" content="RBViewer">
   <meta name="theme-color" content="#f2f2f7">
-  <title>Real Books</title>
+  <title>RBViewer</title>
   <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'auto';</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -40,7 +40,7 @@
 
   <div id="library">
     <nav>
-      <p class="brand">Real Books</p>
+      <p class="brand">RBViewer</p>
       <button type="button" data-view="search"><svg class="icon"><use href="#i-search"/></svg><span data-i18n="search"></span></button>
       <button type="button" data-view="favorites"><svg class="icon"><use href="#i-star"/></svg><span data-i18n="favorites"></span></button>
       <button type="button" data-view="setlists"><svg class="icon"><use href="#i-setlist"/></svg><span data-i18n="setlists"></span></button>
@@ -134,6 +134,7 @@
           </div>
           <h2 data-i18n="storageHead"></h2>
           <p id="storage" class="muted"></p>
+          <p id="version" class="muted"></p>
         </section>
       </div>
     </main>
@@ -258,6 +259,7 @@
   </dialog>
 
   <script src="vendor/pdf-lib.min.js"></script>
+  <script src="js/version.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

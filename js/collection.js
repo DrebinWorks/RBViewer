@@ -82,7 +82,7 @@ async function create() {
       if (withNotes) part.ink = await inkFor(file, part.from, part.to, (number) => doc.getPage(number));
       parts.push(part);
     }
-    const title = $('k-title').value.trim() || 'Real Books';
+    const title = $('k-title').value.trim() || 'RBViewer';
     const bytes = await buildPdf(parts, title, getFile);
     exported = new File([bytes], fileName(title), { type: 'application/pdf' });
     $('k-status').textContent = t('readySize', { mb: (bytes.length / 1e6).toFixed(1) });

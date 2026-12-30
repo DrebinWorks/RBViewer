@@ -1,6 +1,6 @@
 {
-  "name": "Real Books",
-  "short_name": "Real Books",
+  "name": "RBViewer",
+  "short_name": "RBViewer",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f2f7",

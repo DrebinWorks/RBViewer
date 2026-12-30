@@ -432,6 +432,7 @@ $('sharebackup').onclick = () => share(backupFile, 'status');
 $('loadbackup').onclick = () => $('file').click();
 $('x-close').onclick = () => $('exportdialog').close();
 
+$('version').textContent = `RBViewer ${APP_VERSION}`;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 $('query').oninput = showResults;
 applyLanguage();

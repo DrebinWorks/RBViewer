@@ -18,7 +18,7 @@ export async function createBackup() {
   const data = { type: TYPE, version: 1, notes };
   for (const name of ['favorites', 'recent', 'setlists']) data[name] = (await getMeta(name)) ?? [];
   const date = new Date().toISOString().slice(0, 10);
-  return new File([JSON.stringify(data)], `realbooks-backup-${date}.json`, { type: 'application/json' });
+  return new File([JSON.stringify(data)], `rbviewer-backup-${date}.json`, { type: 'application/json' });
 }
 
 const isRef = (ref) => typeof ref?.file === 'string' && typeof ref.book === 'string' && Number.isInteger(ref.page)

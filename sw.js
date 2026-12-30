@@ -1,17 +1,25 @@
 // Hält den Programmcode offline verfügbar. Online wird immer die neueste Fassung geladen.
-const CACHE = 'realbooks-shell';
+importScripts('js/version.js');
+
+const CACHE = `rbviewer-${self.APP_VERSION}`;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/i18n.js', 'js/store.js', 'js/pdf.js', 'js/viewer.js', 'js/export.js', 'js/search.js', 'js/theme.js', 'js/ui.js', 'js/lists.js', 'js/listviews.js', 'js/notes.js', 'js/collection.js', 'js/backup.js', 'js/awake.js',
+  'js/version.js', 'js/app.js', 'js/i18n.js', 'js/store.js', 'js/pdf.js', 'js/viewer.js', 'js/export.js', 'js/search.js', 'js/theme.js', 'js/ui.js', 'js/lists.js', 'js/listviews.js', 'js/notes.js', 'js/collection.js', 'js/backup.js', 'js/awake.js',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs', 'vendor/pdf-lib.min.js',
   'icons/icon-180.png', 'icons/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+// Räumt Zwischenspeicher früherer Versionen weg (nur eigene, die Adresse kann geteilt sein).
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (key !== CACHE && (key === 'realbooks-shell' || key.startsWith('rbviewer-'))) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
