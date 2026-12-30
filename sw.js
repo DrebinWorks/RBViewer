@@ -2,7 +2,7 @@
 const CACHE = 'realbooks-shell';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/i18n.js', 'js/store.js', 'js/pdf.js', 'js/viewer.js', 'js/export.js',
+  'js/app.js', 'js/i18n.js', 'js/store.js', 'js/pdf.js', 'js/viewer.js', 'js/export.js', 'js/search.js', 'js/theme.js', 'js/ui.js', 'js/lists.js', 'js/listviews.js', 'js/notes.js', 'js/collection.js', 'js/backup.js', 'js/awake.js',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs', 'vendor/pdf-lib.min.js',
   'icons/icon-180.png', 'icons/icon-512.png',
 ];

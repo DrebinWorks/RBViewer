@@ -5,41 +5,197 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Real Books">
-  <meta name="theme-color" content="#1f2937">
+  <meta name="theme-color" content="#f2f2f7">
   <title>Real Books</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'auto';</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <section id="library">
-    <header>
-      <h1>Real Books</h1>
-      <button id="lang" type="button"></button>
-    </header>
-    <label class="button primary">
-      <span data-i18n="import"></span>
-      <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
-    </label>
-    <p id="status" role="status"></p>
-    <ul id="books"></ul>
-    <p id="storage" class="muted"></p>
-  </section>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+    <symbol id="i-books" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.2l3.7-1 4 14.6-3.7 1z" transform="translate(-1 0)"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 4.5 16.5 12 9 19.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-4 4 4M8 10.5H6v10h12v-10h-2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+    <symbol id="i-setlist" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M19 9v9.5"/><circle cx="16.8" cy="18.5" r="2.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-addlist" viewBox="0 0 24 24"><path d="M4 6h13M4 11h13M4 16h7M17 14v7M13.5 17.5h7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-double" viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 9 .8 3-1.8 6-1.8 9-.8v13c-3-1-6-1-9 .8-3-1.8-6-1.8-9-.8zM12 6.3v13"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5M20 16H6M9.5 12.5 6 16l3.5 3.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15 14 5l6 6-8 8H8zM9 10l6 6M12 19h8"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <div id="library">
+    <nav>
+      <p class="brand">Real Books</p>
+      <button type="button" data-view="search"><svg class="icon"><use href="#i-search"/></svg><span data-i18n="search"></span></button>
+      <button type="button" data-view="favorites"><svg class="icon"><use href="#i-star"/></svg><span data-i18n="favorites"></span></button>
+      <button type="button" data-view="setlists"><svg class="icon"><use href="#i-setlist"/></svg><span data-i18n="setlists"></span></button>
+      <button type="button" data-view="recent"><svg class="icon"><use href="#i-clock"/></svg><span data-i18n="recent"></span></button>
+      <button type="button" data-view="books"><svg class="icon"><use href="#i-books"/></svg><span data-i18n="books"></span></button>
+      <button type="button" data-view="settings"><svg class="icon"><use href="#i-settings"/></svg><span data-i18n="settings"></span></button>
+    </nav>
+
+    <main>
+      <div class="column">
+        <p id="status" role="status"></p>
+
+        <section id="view-search">
+          <h1 data-i18n="search"></h1>
+          <div class="searchfield">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input id="query" type="search" data-i18n-placeholder="searchHint" autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+          <ul id="results" class="card"></ul>
+          <div id="empty">
+            <p id="emptytext" class="muted"></p>
+            <button type="button" class="primary import"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="import"></span></button>
+          </div>
+        </section>
+
+        <section id="view-favorites" hidden>
+          <h1 data-i18n="favorites"></h1>
+          <ul id="favorites" class="card"></ul>
+          <p id="nofavorites" class="muted hint" data-i18n="noFavorites"></p>
+          <button id="favoritespdf" type="button" class="primary"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="asPdf"></span></button>
+        </section>
+
+        <section id="view-setlists" hidden>
+          <div id="setlist-overview">
+            <h1 data-i18n="setlists"></h1>
+            <ul id="setlists" class="card"></ul>
+            <p id="nosetlists" class="muted hint" data-i18n="noSetlists"></p>
+            <button id="newsetlist" type="button" class="primary"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="newSetlist"></span></button>
+          </div>
+          <div id="setlist-detail" hidden>
+            <button id="allsetlists" type="button" class="plain"><svg class="icon"><use href="#i-back"/></svg><span data-i18n="setlists"></span></button>
+            <h1 id="setlistname"></h1>
+            <ul id="setitems" class="card"></ul>
+            <p id="noitems" class="muted hint" data-i18n="noItems"></p>
+            <button id="setlistpdf" type="button" class="primary wide"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="asPdf"></span></button>
+            <div class="row">
+              <button id="renamesetlist" type="button" data-i18n="rename"></button>
+              <button id="deletesetlist" type="button" class="danger" data-i18n="deleteSetlist"></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-recent" hidden>
+          <h1 data-i18n="recent"></h1>
+          <ul id="recent" class="card"></ul>
+          <p id="norecent" class="muted hint" data-i18n="noRecent"></p>
+          <button id="clearrecent" type="button" data-i18n="clearRecent"></button>
+        </section>
+
+        <section id="view-books" hidden>
+          <h1 data-i18n="books"></h1>
+          <ul id="books" class="card"></ul>
+          <button type="button" class="primary import"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="import"></span></button>
+        </section>
+
+        <section id="view-settings" hidden>
+          <h1 data-i18n="settings"></h1>
+          <h2 data-i18n="appearance"></h2>
+          <div class="segmented" id="theme">
+            <button type="button" value="auto" data-i18n="auto"></button>
+            <button type="button" value="light" data-i18n="light"></button>
+            <button type="button" value="dark" data-i18n="dark"></button>
+          </div>
+          <h2 data-i18n="language"></h2>
+          <div class="segmented" id="lang">
+            <button type="button" value="de">Deutsch</button>
+            <button type="button" value="en">English</button>
+          </div>
+          <h2 data-i18n="keepAwake"></h2>
+          <div class="segmented" id="awake">
+            <button type="button" value="1" data-i18n="on"></button>
+            <button type="button" value="0" data-i18n="off"></button>
+          </div>
+          <p class="muted note" data-i18n="awakeHint"></p>
+          <h2 data-i18n="backup"></h2>
+          <p class="muted note" data-i18n="backupHint"></p>
+          <div class="row">
+            <button id="makebackup" type="button" data-i18n="makeBackup"></button>
+            <button id="sharebackup" type="button" class="primary" data-i18n="share" hidden></button>
+            <button id="loadbackup" type="button" data-i18n="loadBackup"></button>
+          </div>
+          <h2 data-i18n="storageHead"></h2>
+          <p id="storage" class="muted"></p>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <section id="viewer" hidden>
     <header>
-      <button id="back" type="button" data-i18n="back"></button>
-      <span id="bookname"></span>
-      <button id="export" type="button" data-i18n="export"></button>
+      <button id="back" type="button" class="plain"><svg class="icon"><use href="#i-back"/></svg><span data-i18n="back"></span></button>
+      <div class="heading"><strong id="tunename"></strong><span id="bookname" class="muted"></span></div>
+      <div class="tools">
+        <button id="favorite" type="button" class="plain" data-i18n-label="favorite"><svg class="icon"><use href="#i-star"/></svg></button>
+        <button id="addto" type="button" class="plain" data-i18n-label="addToSetlist"><svg class="icon"><use href="#i-addlist"/></svg></button>
+        <button id="draw" type="button" class="plain" data-i18n-label="notes"><svg class="icon"><use href="#i-pencil"/></svg></button>
+        <button id="compare" type="button" class="plain" data-i18n-label="compare"><svg class="icon"><use href="#i-compare"/></svg></button>
+        <button id="double" type="button" class="plain" data-i18n-label="double"><svg class="icon"><use href="#i-double"/></svg></button>
+        <button id="invert" type="button" class="plain" data-i18n-label="invert"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button id="export" type="button" class="plain" data-i18n-label="export"><svg class="icon"><use href="#i-share"/></svg></button>
+      </div>
     </header>
-    <div id="stage"><canvas id="page"></canvas></div>
+    <div id="stage">
+      <div class="pane" id="pane-main">
+        <div class="panebar" hidden>
+          <button type="button" class="plain" data-step="-1" data-i18n-label="prevPage"><svg class="icon"><use href="#i-back"/></svg></button>
+          <span class="label"></span>
+          <button type="button" class="plain" data-step="1" data-i18n-label="nextPage"><svg class="icon"><use href="#i-forward"/></svg></button>
+        </div>
+        <div class="sheets"></div>
+      </div>
+      <div class="pane" id="pane-other" hidden>
+        <div class="panebar">
+          <button type="button" class="plain" data-step="-1" data-i18n-label="prevPage"><svg class="icon"><use href="#i-back"/></svg></button>
+          <span class="label"></span>
+          <button type="button" class="plain" data-step="1" data-i18n-label="nextPage"><svg class="icon"><use href="#i-forward"/></svg></button>
+          <button id="closecompare" type="button" class="plain" data-i18n-label="endCompare"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="sheets"></div>
+      </div>
+    </div>
+    <div id="drawbar">
+        <button type="button" data-tool="pen" data-color="#000000" data-i18n-label="black"><span class="dot" style="background:#000000"></span></button>
+        <button type="button" data-tool="pen" data-color="#d70015" data-i18n-label="red"><span class="dot" style="background:#d70015"></span></button>
+        <button type="button" data-tool="pen" data-color="#0060df" data-i18n-label="blue"><span class="dot" style="background:#0060df"></span></button>
+        <button type="button" data-tool="marker" data-color="#ffd60a" data-i18n-label="marker"><span class="dot marker"></span></button>
+        <button type="button" data-tool="eraser" data-i18n-label="eraser"><svg class="icon"><use href="#i-eraser"/></svg></button>
+        <button id="undo" type="button" class="plain" data-i18n-label="undo"><svg class="icon"><use href="#i-undo"/></svg></button>
+        <button id="drawdone" type="button" class="primary" data-i18n="done"></button>
+    </div>
     <footer>
-      <button id="prev" type="button" aria-label="Previous page">‹</button>
-      <label><input id="pageno" type="number" min="1" inputmode="numeric"> / <span id="pagecount"></span></label>
-      <button id="next" type="button" aria-label="Next page">›</button>
-      <span id="timing" class="muted"></span>
+      <div class="pager" id="setnav" hidden>
+        <button id="set-prev" type="button" class="plain" data-i18n-label="prevTune"><svg class="icon"><use href="#i-back"/></svg></button>
+        <span id="set-position"></span>
+        <button id="set-next" type="button" class="plain" data-i18n-label="nextTune"><svg class="icon"><use href="#i-forward"/></svg></button>
+      </div>
+      <div class="pager">
+        <button id="prev" type="button" class="plain" data-i18n-label="prevPage"><svg class="icon"><use href="#i-back"/></svg></button>
+        <label><input id="pageno" type="number" min="1" inputmode="numeric"> <span id="pageto"></span> <span data-i18n="of"></span> <span id="pagecount"></span></label>
+        <button id="next" type="button" class="plain" data-i18n-label="nextPage"><svg class="icon"><use href="#i-forward"/></svg></button>
+      </div>
     </footer>
   </section>
+
+  <input id="file" type="file" accept="application/pdf,.pdf,application/json,.json" multiple hidden>
 
   <dialog id="exportdialog">
     <h2 data-i18n="export"></h2>
@@ -48,12 +204,57 @@
       <label><span data-i18n="from"></span><input id="x-from" type="number" min="1" inputmode="numeric"></label>
       <label><span data-i18n="to"></span><input id="x-to" type="number" min="1" inputmode="numeric"></label>
     </div>
+    <label id="x-notesrow" class="check" hidden><input id="x-notes" type="checkbox"><span data-i18n="withNotes"></span></label>
     <p id="x-status" role="status"></p>
     <div class="row">
       <button id="x-close" type="button" data-i18n="close"></button>
       <button id="x-create" type="button" class="primary" data-i18n="create"></button>
       <button id="x-share" type="button" class="primary" data-i18n="share" hidden></button>
     </div>
+  </dialog>
+
+  <dialog id="collectdialog">
+    <h2 data-i18n="collection"></h2>
+    <label><span data-i18n="title"></span><input id="k-title" type="text"></label>
+    <ul id="k-list" class="card"></ul>
+    <label id="k-notesrow" class="check" hidden><input id="k-notes" type="checkbox"><span data-i18n="withNotes"></span></label>
+    <p id="k-status" role="status"></p>
+    <div class="row">
+      <button id="k-close" type="button" data-i18n="close"></button>
+      <button id="k-create" type="button" class="primary" data-i18n="create"></button>
+      <button id="k-share" type="button" class="primary" data-i18n="share" hidden></button>
+    </div>
+  </dialog>
+
+  <dialog id="comparedialog">
+    <h2 data-i18n="compare"></h2>
+    <p id="c-tune" class="muted"></p>
+    <ul id="c-list" class="card"></ul>
+    <p id="c-none" class="muted hint" data-i18n="noOther"></p>
+    <div class="row">
+      <button id="c-close" type="button" data-i18n="close"></button>
+    </div>
+  </dialog>
+
+  <dialog id="setdialog">
+    <h2 data-i18n="addToSetlist"></h2>
+    <p id="s-tune" class="muted"></p>
+    <ul id="s-lists" class="card"></ul>
+    <div class="row">
+      <button id="s-new" type="button" data-i18n="newSetlist"></button>
+      <button id="s-close" type="button" class="primary" data-i18n="done"></button>
+    </div>
+  </dialog>
+
+  <dialog id="namedialog">
+    <form method="dialog">
+      <h2 id="n-head"></h2>
+      <label><span data-i18n="name"></span><input id="n-name" type="text" maxlength="80" autocomplete="off"></label>
+      <div class="row">
+        <button id="n-cancel" type="button" data-i18n="cancel"></button>
+        <button value="ok" class="primary" data-i18n="save"></button>
+      </div>
+    </form>
   </dialog>
 
   <script src="vendor/pdf-lib.min.js"></script>
