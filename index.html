@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Real Books">
+  <meta name="theme-color" content="#1f2937">
+  <title>Real Books</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="library">
+    <header>
+      <h1>Real Books</h1>
+      <button id="lang" type="button"></button>
+    </header>
+    <label class="button primary">
+      <span data-i18n="import"></span>
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
+    </label>
+    <p id="status" role="status"></p>
+    <ul id="books"></ul>
+    <p id="storage" class="muted"></p>
+  </section>
+
+  <section id="viewer" hidden>
+    <header>
+      <button id="back" type="button" data-i18n="back"></button>
+      <span id="bookname"></span>
+      <button id="export" type="button" data-i18n="export"></button>
+    </header>
+    <div id="stage"><canvas id="page"></canvas></div>
+    <footer>
+      <button id="prev" type="button" aria-label="Previous page">‹</button>
+      <label><input id="pageno" type="number" min="1" inputmode="numeric"> / <span id="pagecount"></span></label>
+      <button id="next" type="button" aria-label="Next page">›</button>
+      <span id="timing" class="muted"></span>
+    </footer>
+  </section>
+
+  <dialog id="exportdialog">
+    <h2 data-i18n="export"></h2>
+    <label><span data-i18n="title"></span><input id="x-title" type="text"></label>
+    <div class="row">
+      <label><span data-i18n="from"></span><input id="x-from" type="number" min="1" inputmode="numeric"></label>
+      <label><span data-i18n="to"></span><input id="x-to" type="number" min="1" inputmode="numeric"></label>
+    </div>
+    <p id="x-status" role="status"></p>
+    <div class="row">
+      <button id="x-close" type="button" data-i18n="close"></button>
+      <button id="x-create" type="button" class="primary" data-i18n="create"></button>
+      <button id="x-share" type="button" class="primary" data-i18n="share" hidden></button>
+    </div>
+  </dialog>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
